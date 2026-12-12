@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLITCH // FREQUENCY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,800;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0c0a14',
+            surface: '#141122',
+            surfaceHigh: '#1d1832',
+            magenta: '#ff2a85',
+            cyan: '#00f0ff',
+            amber: '#ffb800',
+            paper: '#f4f1ea',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+            editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #0c0a14;
+      --accent-magenta: #ff2a85;
+      --accent-cyan: #00f0ff;
+      --accent-amber: #ffb800;
+      --text-paper: #f4f1ea;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-paper);
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+      selection-background-color: #ff2a85;
+    }
+
+    ::selection {
+      background: #ff2a85;
+      color: #0c0a14;
+    }
+
+    /* Subtle CRT Scanlines & Halftone Zine Grain */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 42, 133, 0.025),
+        rgba(0, 240, 255, 0.015),
+        rgba(255, 184, 0, 0.025)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    .zine-noise {
+      background-image: radial-gradient(rgba(244, 241, 234, 0.06) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    /* Tactile Zine Shadows & Borders */
+    .zine-card {
+      border: 1px solid rgba(244, 241, 234, 0.18);
+      box-shadow: 4px 4px 0px rgba(255, 42, 133, 0.35);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .zine-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px rgba(0, 240, 255, 0.55);
+      border-color: rgba(0, 240, 255, 0.65);
+    }
+
+    .zine-card-amber {
+      box-shadow: 4px 4px 0px rgba(255, 184, 0, 0.4);
+    }
+
+    /* Glitch Text Keyframes */
+    @keyframes glitchSkew {
+      0% { transform: skew(0deg); }
+      20% { transform: skew(-4deg); }
+      40% { transform: skew(3deg); }
+      60% { transform: skew(-2deg); }
+      80% { transform: skew(2deg); }
+      100% { transform: skew(0deg); }
+    }
+
+    @keyframes rgbShift {
+      0% { text-shadow: -2px 0 #ff2a85, 2px 0 #00f0ff; }
+      33% { text-shadow: 2px 1px #ff2a85, -2px -1px #ffb800; }
+      66% { text-shadow: -1px -1px #00f0ff, 2px 1px #ff2a85; }
+      100% { text-shadow: -2px 0 #ff2a85, 2px 0 #00f0ff; }
+    }
+
+    .glitch-active {
+      animation: glitchSkew 0.32s ease-in-out, rgbShift 0.35s steps(2) infinite;
+    }
+
+    .chromatic-hover:hover {
+      text-shadow: -2px 0 #ff2a85, 2px 0 #00f0ff;
+    }
+
+    /* Custom Range Slider (Pirate Radio Frequency Dial) */
+    input[type="range"].freq-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].freq-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      background: linear-gradient(90deg, #ff2a85 0%, #ffb800 50%, #00f0ff 100%);
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 234, 0.3);
+    }
+
+    input[type="range"].freq-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: #f4f1ea;
+      border: 2px solid #0c0a14;
+      box-shadow: 0 0 12px #00f0ff;
+      margin-top: -8px;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].freq-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c0a14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2447;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff2a85;
+    }
+
+    /* Ephemeral Cipher Blur/Scramble State */
+    .cipher-masked {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.35s ease;
+    }
+    .cipher-container:hover .cipher-masked,
+    .cipher-container.revealed .cipher-masked {
+      filter: blur(0px);
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-paper zine-noise antialiased selection:bg-magenta selection:text-obsidian">
+  <!-- CRT Scanline Layer -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Top Pirate Radio / BBS Status Header -->
+  <header class="sticky top-0 z-40 border-b border-paper/15 bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Callsign -->
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-3 w-3 rounded-full bg-magenta animate-pulse shadow-[0_0_10px_#ff2a85]"></span>
+        <span class="font-mono text-xs sm:text-sm tracking-widest uppercase text-paper/90">
+          BBS://NODE-06 <span class="text-cyan hidden sm:inline">[96.9 MHz // QUEER-NET]</span>
+        </span>
+      </div>
+
+      <!-- Navigation Anchors -->
+      <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-wider text-paper/75">
+        <a href="#module-constellation" class="hover:text-cyan transition-colors">01. Analog→Hyperlink</a>
+        <a href="#module-serendipity" class="hover:text-magenta transition-colors">02. Visibility Paradox</a>
+        <a href="#module-participatory" class="hover:text-amber transition-colors">03. Coded Signal Wall</a>
+      </nav>
+
+      <!-- Interactive Audio Synthesizer & Critical Note Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Web Audio Pirate Radio Synth Toggle -->
+        <div class="flex items-center gap-2 bg-surface border border-paper/20 rounded-lg px-2.5 py-1.5">
+          <button
+            id="audioToggleBtn"
+            type="button"
+            class="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-amber hover:text-cyan transition-colors focus:outline-none"
+            aria-pressed="false"
+            title="Toggle procedural Web Audio lo-fi pirate radio carrier wave"
+          >
+            <span id="audioIndicator" class="inline-block w-2 h-2 rounded-full bg-paper/30"></span>
+            <span id="audioBtnText">RF AUDIO: OFF</span>
+          </button>
+          <input
+            id="freqDial"
+            type="range"
+            min="110"
+            max="440"
+            value="220"
+            aria-label="Carrier Wave Frequency"
+            class="freq-slider w-16 sm:w-20 hidden sm:block"
+            title="Tune Pirate Radio Frequency"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+    <!-- HERO SECTION -->
+    <section class="pt-10 pb-14 md:pt-16 md:pb-20 border-b border-paper/15 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <h1 id="heroTitle" class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.04] text-paper chromatic-hover cursor-default">
+            GLITCH <span class="text-magenta font-mono font-normal">//</span> FREQUENCY
+            <span class="block font-editorial italic font-normal text-2xl sm:text-4xl lg:text-5xl text-cyan mt-2">
+              Queer Networks &amp; The Pleasure of Surprise
+            </span>
+          </h1>
+
+          <p class="font-editorial text-xl sm:text-2xl text-paper/85 leading-relaxed max-w-3xl">
+            Before fiber-optic cables, queer kinship circulated through photocopied zines, coded handkerchiefs, and late-night telephone trees. Today, digital platforms promise hyper-visibility—yet algorithmic feeds flatten desire into predictable demographics. How can queer approaches to digital media reclaim <span class="text-amber italic">opacity, glitch, and serendipitous encounter</span>?
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a
+              href="#module-constellation"
+              class="px-5 py-3 rounded-lg bg-cyan text-obsidian font-mono text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-paper transition-colors shadow-[4px_4px_0px_#ff2a85]"
+            >
+              Enter Archive Map ↓
+            </a>
+            <button
+              id="heroGlitchTrigger"
+              type="button"
+              class="px-5 py-3 rounded-lg bg-surfaceHigh border border-paper/30 text-paper font-mono text-xs sm:text-sm uppercase tracking-wider hover:border-amber hover:text-amber transition-colors"
+            >
+              ⚡ Disrupt Signal
+            </button>
+            <span id="freqReadout" class="text-xs font-mono text-paper/50">
+              CARRIER: 220.0 Hz // STANDBY
+            </span>
+          </div>
+        </div>
+
+        <!-- Generative Oscilloscope / Zine Stamp Canvas Card -->
+        <div class="lg:col-span-4">
+          <div class="zine-card rounded-xl bg-surface p-4 relative overflow-hidden">
+            <div class="flex items-center justify-between text-[11px] text-paper/60 uppercase tracking-widest mb-2 border-b border-paper/10 pb-2">
+              <span>SIGNAL OSCILLOSCOPE</span>
+              <span class="text-magenta">LIVE WAVEFORM</span>
+            </div>
+            <div class="relative w-full h-48 sm:h-56 rounded-lg overflow-hidden bg-obsidian border border-paper/10">
+              <canvas id="oscilloscopeCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute bottom-2 left-2 right-2 flex justify-between text-[10px] text-cyan/80 pointer-events-none">
+                <span>MOD: QUEER_HORIZON</span>
+                <span id="oscPhaseLabel">PHASE: ANALOG-HYBRID</span>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-paper/70 leading-relaxed">
+              <strong class="text-amber">Interactive Tip:</strong> Toggle <span class="text-amber">RF Audio</span> in the top bar and drag the frequency dial to hear &amp; modulate the carrier wave across eras.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- I: ANALOG TO HYPERLINK (BEFORE & AFTER THE INTERNET) -->
+    <section id="module-constellation" class="py-16 border-b border-paper/15">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-cyan font-mono">01 // Historical &amp; Material Shift</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-1">
+            Analog to Hyperlink
+          </h2>
+          <p class="font-editorial text-lg sm:text-xl text-paper/80 mt-2 max-w-2xl">
+            Explore how queer networks evolved from tactile, geographically precarious print &amp; voice circuits into hyperlinked digital ecosystems—and what was gained or risked in translation.
+          </p>
+        </div>
+
+        <!-- Era Filter / Signal Tuner Controls -->
+        <div class="flex flex-wrap gap-2 bg-surface p-1.5 rounded-xl border border-paper/15 self-start">
+          <button
+            type="button"
+            data-era="all"
+            class="era-btn active px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-paper text-obsidian font-bold transition-all"
+          >
+            All Frequencies (8)
+          </button>
+          <button
+            type="button"
+            data-era="analog"
+            class="era-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider text-amber hover:bg-amber/15 transition-all"
+          >
+            Pre-Internet (1970s–80s)
+          </button>
+          <button
+            type="button"
+            data-era="digital"
+            class="era-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider text-cyan hover:bg-cyan/15 transition-all"
+          >
+            Digital &amp; Algorithmic (1990s–Now)
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Constellation Map + Archival Artifact Reader -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Left: Interactive SVG Constellation Map -->
+        <div class="lg:col-span-7 zine-card rounded-xl bg-surface p-4 sm:p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-paper/60 mb-3">
+            <span>CONSTELLATION TOPOLOGY // SELECT A NODE TO DECODE</span>
+            <span class="text-cyan hidden sm:inline">CLICK NODES</span>
+          </div>
+
+          <div class="relative w-full aspect-[16/11] bg-obsidian rounded-lg border border-paper/15 overflow-hidden">
+            <svg id="constellationSvg" viewBox="0 0 700 460" class="w-full h-full select-none" role="img" aria-label="Interactive network map of pre-internet and digital queer nodes">
+              <defs>
+                <pattern id="gridPattern" width="35" height="35" patternUnits="userSpaceOnUse">
+                  <path d="M 35 0 L 0 0 0 35" fill="none" stroke="rgba(244,241,234,0.05)" stroke-width="1" />
+                </pattern>
+                <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+
+              <!-- Background Grid & Era Divider -->
+              <rect width="700" height="460" fill="url(#gridPattern)" />
+              <line x1="350" y1="20" x2="350" y2="440" stroke="rgba(255,42,133,0.35)" stroke-dasharray="6 6" stroke-width="1.5" />
+              <text x="24" y="34" fill="#ffb800" font-family="JetBrains Mono" font-size="11" letter-spacing="2">◀ PRE-INTERNET (TACTILE / LOCAL)</text>
+              <text x="676" y="34" text-anchor="end" fill="#00f0ff" font-family="JetBrains Mono" font-size="11" letter-spacing="2">DIGITAL ERA (HYPERLINKED / GLOBAL) ▶</text>
+
+              <!-- Dynamic Edges Layer -->
+              <g id="constellationEdges"></g>
+
+              <!-- Dynamic Nodes Layer -->
+              <g id="constellationNodes"></g>
+            </svg>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-paper/70">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-amber inline-block"></span> Analog / Print / Voice
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-cyan inline-block"></span> BBS / Webring / Algorithm
+              </span>
+            </div>
+            <span class="text-magenta">Dashed lines = Trans-historical lineage</span>
+          </div>
+        </div>
+
+        <!-- Right: Archival Artifact Inspector -->
+        <div class="lg:col-span-5">
+          <article id="artifactViewer" class="zine-card zine-card-amber rounded-xl bg-surfaceHigh p-6 sm:p-7 h-full flex flex-col justify-between">
+            <!-- Populated dynamically by JS -->
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- II: THE VISIBILITY PARADOX & THE PLEASURE OF SURPRISE -->
+    <section id="module-serendipity" class="py-16 border-b border-paper/15">
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs uppercase tracking-widest text-magenta font-mono">02 // Resisting Algorithmic Flattening</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-1">
+          The Visibility Paradox &amp; The Pleasure of Surprise
+        </h2>
+        <p class="font-editorial text-lg sm:text-xl text-paper/85 mt-3 leading-relaxed">
+          Mainstream social algorithms reward legible, brand-safe performances while shadowbanning queer bodies and vernaculars. A queer approach to digital media embraces <strong class="text-cyan font-normal">the glitch, the detour, and the unindexed encounter</strong>—where meaning is discovered through play rather than surveillance.
+        </p>
+      </div>
+
+      <!-- Interactive Mode Toggle: Algorithmic Feed vs. Serendipity Engine -->
+      <div class="zine-card rounded-2xl bg-surface p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-paper/15">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-amber mb-1">Interactive Experiment // Anti-Algorithm Deck</div>
+            <h3 class="font-serif text-2xl font-bold">Reclaim the Feed: Shuffle &amp; Decrypt Fragments</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="shuffleDeckBtn"
+              type="button"
+              class="px-5 py-3 rounded-xl bg-magenta text-obsidian font-mono text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-amber transition-all shadow-[4px_4px_0px_#00f0ff] active:translate-y-0.5"
+            >
+              ✦ Decrypt / Shuffle Signal
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Card Serendipity Grid -->
+        <div id="serendipityDeck" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Cards populated dynamically by JS -->
+        </div>
+
+        <!-- Theory Synthesis Footer inside Module II -->
+        <div class="mt-8 pt-5 border-t border-paper/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-paper/70">
+          <p>
+            <span class="text-cyan font-bold">CRITICAL LENS:</span> Inspired by Legacy Russell’s <em>Glitch Feminism</em> &amp; José Esteban Muñoz’s <em>Cruising Utopia</em>—treating digital error and opacity as spaces of queer refusal.
+          </p>
+          <span id="shuffleCounter" class="font-mono text-amber shrink-0">TRANSMISSIONS DECODED: 1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- III: PARTICIPATORY ZINE WALL ("LEAVE A CODED SIGNAL") -->
+    <section id="module-participatory" class="py-16">
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs uppercase tracking-widest text-amber font-mono">03 // Audience Co-Creation</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-1">
+          Participatory Zine Wall: Leave a Coded Signal
+        </h2>
+        <p class="font-editorial text-lg sm:text-xl text-paper/85 mt-3 leading-relaxed">
+          Queer media has never been a one-way broadcast. Add your own zine fragment or coded reflection to the live network wall. Choose how visible—or delightfully cryptic—your transmission should be.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Zine Signal Composer Form -->
+        <form id="signalForm" class="lg:col-span-5 zine-card rounded-xl bg-surface p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-paper/15 pb-3">
+            <span class="text-xs uppercase tracking-widest text-cyan font-bold">TRANSMIT NEW FRAGMENT</span>
+            <span class="text-xs text-paper/50">BBS-POST // LIVE</span>
+          </div>
+
+          <div>
+            <label for="senderHandle" class="block text-xs uppercase tracking-wider text-paper/80 mb-1.5">
+              Handle / Zine Callsign
+            </label>
+            <input
+              id="senderHandle"
+              type="text"
+              maxlength="28"
+              placeholder="e.g., @mpj1945 or Stonewaller"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-paper/25 text-paper text-sm focus:outline-none focus:border-cyan"
+            />
+          </div>
+
+          <div>
+            <label for="signalMessage" class="block text-xs uppercase tracking-wider text-paper/80 mb-1.5">
+              Fragment / Manifesto / Memory <span class="text-magenta">*</span>
+            </label>
+            <textarea
+              id="signalMessage"
+              rows="3"
+              maxlength="200"
+              required
+              placeholder="Write a reflection on queer online spaces, secret codes, or what surprises you..."
+              class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-paper/25 text-paper text-sm focus:outline-none focus:border-magenta"
+            ></textarea>
+            <div class="flex justify-between text-[11px] text-paper/50 mt-1">
+              <span>Tip: Try hiding a message behind Cipher Mode</span>
+              <span id="charCount">0 / 200</span>
+            </div>
+          </div>
+
+          <!-- Glyph & Frequency Color Picker -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-paper/80 mb-1.5">Zine Stamp Glyph</label>
+              <div id="glyphPicker" class="flex gap-1.5">
+                <button type="button" data-glyph="◈" class="glyph-option active flex-1 py-2 rounded-lg bg-paper text-obsidian font-bold text-base border border-paper">◈</button>
+                <button type="button" data-glyph="⚡" class="glyph-option flex-1 py-2 rounded-lg bg-obsidian text-paper text-base border border-paper/20 hover:border-cyan">⚡</button>
+                <button type="button" data-glyph="✶" class="glyph-option flex-1 py-2 rounded-lg bg-obsidian text-paper text-base border border-paper/20 hover:border-cyan">✶</button>
+                <button type="button" data-glyph="⌘" class="glyph-option flex-1 py-2 rounded-lg bg-obsidian text-paper text-base border border-paper/20 hover:border-cyan">⌘</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-paper/80 mb-1.5">Frequency Ink</label>
+              <div id="colorPicker" class="flex gap-2">
+                <button type="button" data-color="magenta" aria-label="Magenta ink" class="color-option active w-9 h-9 rounded-lg bg-magenta ring-2 ring-paper ring-offset-2 ring-offset-surface"></button>
+                <button type="button" data-color="cyan" aria-label="Cyan ink" class="color-option w-9 h-9 rounded-lg bg-cyan opacity-75 hover:opacity-100"></button>
+                <button type="button" data-color="amber" aria-label="Amber ink" class="color-option w-9 h-9 rounded-lg bg-amber opacity-75 hover:opacity-100"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visibility / Encryption Mode -->
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-paper/80 mb-1.5">Visibility Protocol</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-obsidian border border-paper/20 cursor-pointer hover:border-cyan">
+                <input type="radio" name="visibilityMode" value="public" checked class="accent-cyan" />
+                <span class="text-xs">
+                  <strong class="block text-paper">Public Broadcast</strong>
+                  <span class="text-paper/60 text-[11px]">Immediately readable</span>
+                </span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-obsidian border border-paper/20 cursor-pointer hover:border-magenta">
+                <input type="radio" name="visibilityMode" value="cipher" class="accent-magenta" />
+                <span class="text-xs">
+                  <strong class="block text-magenta">Coded / Hover-Reveal</strong>
+                  <span class="text-paper/60 text-[11px]">Scrambled until revealed</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-cyan text-obsidian font-mono text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-amber transition-colors shadow-[4px_4px_0px_#ff2a85]"
+          >
+            Broadcast to Zine Wall →
+          </button>
+
+          <p id="formFeedback" class="text-xs text-cyan hidden" role="status"></p>
+        </form>
+
+        <!-- Right: Live Community Zine Wall -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between text-xs text-paper/70 px-1">
+            <span>LIVE ARCHIVE STREAM (<span id="wallCount">4</span> SIGNALS)</span>
+            <span class="text-magenta">HOVER OR TAP CODED CARDS TO DECRYPT</span>
+          </div>
+
+          <div id="zineWallGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INTERACTIVE LOGIC & PROCEDURAL WEB AUDIO SYNTHESIZER -->
+  <script>
+    (function () {
+      // ==========================================
+      // 1. ARCHIVAL DATA: PRE-INTERNET VS DIGITAL
+      // ==========================================
+      const networkNodes = [
+        {
+          id: 'zines',
+          era: 'analog',
+          x: 110,
+          y: 125,
+          label: 'Perzines & Mail Art',
+          year: '1976–1989',
+          medium: 'Photocopied Print / Postal Mail',
+          quote: '"Stapled at midnight on borrowed office Xerox machines; mailed in plain brown envelopes to P.O. boxes across rural towns."',
+          analysis: 'Before search engines, queer personal zines (perzines) built slow, high-trust networks. Circulation required physical effort and mutual care, protecting contributors from hostile surveillance while breaking geographic isolation.',
+          tag: 'TACTILE INTIMACY'
+        },
+        {
+          id: 'hanky',
+          era: 'analog',
+          x: 245,
+          y: 210,
+          label: 'Sartorial & Polari Codes',
+          year: '1970s',
+          medium: 'Subcultural Semiotics / Street Dress',
+          quote: '"A language spoken in plain sight—legible to those who knew the grammar, invisible to policing eyes."',
+          analysis: 'Queer communities pioneered early forms of steganography (hiding messages in plain sight). Sartorial signifiers and spoken argots like Polari enabled public cruising and solidarity without triggering state repression.',
+          tag: 'CODED VISIBILITY'
+        },
+        {
+          id: 'hotlines',
+          era: 'analog',
+          x: 105,
+          y: 335,
+          label: 'Switchboards & Phone Trees',
+          year: '1974–1992',
+          medium: 'Landline Voice Relay',
+          quote: '"Call the Gay Switchboard after 7 PM. A volunteer voice on the line holds the map of safe bars, clinics, and shelters."',
+          analysis: 'Synchronous voice networks functioned as human-operated search engines—offering emotional warmth, crisis support, and vetted local knowledge before automated directories existed.',
+          tag: 'CARE INFRASTRUCTURE'
+        },
+        {
+          id: 'actup',
+          era: 'analog',
+          x: 265,
+          y: 365,
+          label: 'ACT UP & Camcorder Media',
+          year: '1987–1993',
+          medium: 'Public Access TV / Wheatpaste',
+          quote: '"SILENCE = DEATH. Reclaiming graphic design and portable VHS cameras to counter mainstream media erasure."',
+          analysis: 'Queer activists turned multimedia production into survival—hacking public broadcasts and city walls with bold typography to force visibility on their own political terms.',
+          tag: 'COUNTER-PUBLICS'
+        },
+        {
+          id: 'bbs',
+          era: 'digital',
+          x: 440,
+          y: 120,
+          label: 'Queer BBS & IRC Channels',
+          year: '1991–1998',
+          medium: 'Dial-Up Modems / ASCII Text',
+          quote: '"Logging onto #gayteen or EyeNet BBS at 14.4 kbps: the thrill of typing anonymously from a locked bedroom."',
+          analysis: 'Early text-only chatrooms decoupled queer discovery from physical proximity. Pseudonymity allowed users to experiment with gender and desire safely before coming out offline.',
+          tag: 'PSEUDONYMOUS KINSHIP'
+        },
+        {
+          id: 'webrings',
+          era: 'digital',
+          x: 585,
+          y: 195,
+          label: 'Geocities & Webrings',
+          year: '1996–2004',
+          medium: 'Hand-Coded HTML / Hyperlinks',
+          quote: '"[ <- PREV | Queer Trans Cyberspace Ring | NEXT -> ] — Built with blinking GIFs and personal manifestos."',
+          analysis: 'Unlike modern algorithmic feeds, webrings were curated by human affinity. Clicking "Next" offered the pure pleasure of surprise—wandering into a stranger’s bespoke digital shrine.',
+          tag: 'CURATED SERENDIPITY'
+        },
+        {
+          id: 'tumblr',
+          era: 'digital',
+          x: 445,
+          y: 300,
+          label: 'Tumblr Tag-Ecologies',
+          year: '2010–2018',
+          medium: 'Reblogs / Micro-Aesthetics',
+          quote: '"A rhizomatic collage of fan art, gender theory PDFs, and reblogged poetry where identity evolved in real time."',
+          analysis: 'Non-hierarchical reblogging allowed queer and trans youth to co-author fluid vocabularies—until corporate NSFW bans and ad-friendly moderation abruptly erased entire archives.',
+          tag: 'RHIZOMATIC ARCHIVE'
+        },
+        {
+          id: 'algo',
+          era: 'digital',
+          x: 590,
+          y: 375,
+          label: 'Algorithmic Shadow & Alts',
+          year: '2020–Present',
+          medium: 'Encrypted Discords / Algospeak',
+          quote: '"Using intentional typos (le$bian, tr@ns) to slip past automated filters while building private Discord sanctuaries."',
+          analysis: 'Today, queer digital practice returns to its coded roots: using "algospeak" and invite-only servers to evade automated censorship and reclaim surprise from hyper-commercialized feeds.',
+          tag: 'NEO-STEGANOGRAPHY'
+        }
+      ];
+
+      const networkEdges = [
+        ['zines', 'hanky', false],
+        ['hanky', 'hotlines', false],
+        ['hotlines', 'actup', false],
+        ['zines', 'webrings', true],     // Trans-historical lineage
+        ['hanky', 'algo', true],         // Coded visibility lineage
+        ['hotlines', 'bbs', true],       // Sanctuary & voice lineage
+        ['bbs', 'webrings', false],
+        ['webrings', 'tumblr', false],
+        ['tumblr', 'algo', false],
+        ['bbs', 'tumblr', false]
+      ];
+
+      // ==========================================
+      // 2. SERENDIPITY ENGINE FRAGMENTS (MODULE II)
+      // ==========================================
+      const serendipityPool = [
+        {
+          type: 'THEORY FRAGMENT',
+          accent: 'cyan',
+          code: 'ERR_404 // GENDER_NOT_FOUND',
+          title: 'The Glitch as Refusal',
+          body: 'When a system demands binary classification, breaking the form is not a malfunction—it is a liberation strategy. Legacy Russell calls this "cosmic quiet" inside the machine.',
+          prompt: 'Reflect: Where have you seen digital "errors" or messy aesthetics feel more honest than polished feeds?'
+        },
+        {
+          type: 'ARCHIVAL TRANSMISSION',
+          accent: 'amber',
+          code: 'WEBRING_HOP // 1998.HTM',
+          title: 'The Joy of the Unoptimized Page',
+          body: 'Before SEO and infinite scroll, queer personal homepages had dead ends, hidden clickable stars, and guestbooks. You could not predict what was behind the next hyperlink.',
+          prompt: 'Action: Click around this page’s interactive nodes instead of scrolling linearly.'
+        },
+        {
+          type: 'POETIC MANIFESTO',
+          accent: 'magenta',
+          code: 'SIGNAL_88.7 // HORIZON',
+          title: 'Queerness as a Horizon',
+          body: 'José Esteban Muñoz wrote that queerness is not yet here—it is an ideality felt in the warm illumination of a horizon. Digital networks become queer when they point toward what doesn’t exist yet.',
+          prompt: 'Prompt: Imagine a social platform designed for curiosity rather than ad retention.'
+        },
+        {
+          type: 'CODED VERNACULAR',
+          accent: 'cyan',
+          code: 'STEGO_MODE // ALGOSPEAK',
+          title: 'Hiding in Plain Sight',
+          body: 'From 1970s Polari slang to 2020s intentional misspellings and emoji ciphers, queer communities continually invent shifting dialects that evade automated policing.',
+          prompt: 'Try it: Post a "Hover-to-Reveal" secret in Module III below.'
+        },
+        {
+          type: 'SENSORY ARTIFACT',
+          accent: 'magenta',
+          code: 'MODEM_HANDSHAKE // 56K',
+          title: 'The Sound of Crossing Over',
+          body: 'Remember the screech and static of dial-up? That sonic threshold marked the boundary between a conformist living room and a world of chosen family waiting on IRC.',
+          prompt: 'Listen: Toggle RF Audio in the header to hear a synthetic carrier wave.'
+        },
+        {
+          type: 'COUNTER-ARCHIVE',
+          accent: 'amber',
+          code: 'XEROX_ZINE // ISSUE_04',
+          title: 'Ephemerality as Protection',
+          body: 'Not everything wants to be permanently indexed by data brokers. Sometimes a zine passed hand-to-hand—or an ephemeral chat—protects vulnerability better than the cloud.',
+          prompt: 'Question: What should remain unsearchable on the internet?'
+        }
+      ];
+
+      // ==========================================
+      // 3. INITIAL PARTICIPATORY ZINE WALL POSTS
+      // ==========================================
+      let zineWallPosts = [
+        {
+          handle: '@xerox_lavender',
+          message: 'My first queer community was a hidden Geocities fanpage linked through a 12-site webring. No algorithm ever showed it to me—I found it by accident at 2 AM.',
+          glyph: '✶',
+          color: 'cyan',
+          mode: 'public',
+          timestamp: 'ARCHIVE // 01'
+        },
+        {
+          handle: '@polari_ghost',
+          message: 'Hyper-visibility feels like a shop window. Give me coded footnotes, private servers, and art that rewards slowing down.',
+          glyph: '◈',
+          color: 'magenta',
+          mode: 'cipher',
+          timestamp: 'CODED // 02'
+        },
+        {
+          handle: '@modem_witch',
+          message: 'From stapled zines in backpack pockets to encrypted group chats—we always find a frequency they cannot jam.',
+          glyph: '⚡',
+          color: 'amber',
+          mode: 'public',
+          timestamp: 'ARCHIVE // 03'
+        },
+        {
+          handle: '@null_binary',
+          message: 'The best part of queer internet culture is the inside jokes that make zero sense to corporate marketing teams.',
+          glyph: '⌘',
+          color: 'cyan',
+          mode: 'cipher',
+          timestamp: 'CODED // 04'
+        }
+      ];
+
+      // ==========================================
+      // 4. WEB AUDIO API: PROCEDURAL PIRATE RADIO SYNTH
+      // ==========================================
+      let audioCtx = null;
+      let oscPrimary = null;
+      let oscSub = null;
+      let gainNode = null;
+      let isAudioPlaying = false;
+      let currentFreq = 220;
+
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioBtnText = document.getElementById('audioBtnText');
+      const audioIndicator = document.getElementById('audioIndicator');
+      const freqDial = document.getElementById('freqDial');
+      const freqReadout = document.getElementById('freqReadout');
+
+      function initWebAudio() {
+        if (audioCtx) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        // Warm lo-fi dual-oscillator drone + subtle static noise
+        oscPrimary = audioCtx.createOscillator();
+        oscSub = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 420;
+
+        oscPrimary.type = 'triangle';
+        oscPrimary.frequency.value = currentFreq;
+
+        oscSub.type = 'sine';
+        oscSub.frequency.value = currentFreq * 0.502; // Slight detune for warm analog chorus
+
+        // Subtle vinyl/radio noise buffer
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * 0.015;
+        }
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        gainNode.gain.value = 0.0;
+
+        oscPrimary.connect(filter);
+        oscSub.connect(filter);
+        whiteNoise.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscPrimary.start();
+        oscSub.start();
+        whiteNoise.start();
+      }
+
+      function playChime(freq = 523.25) {
+        if (!audioCtx || !isAudioPlaying) return;
+        try {
+          const now = audioCtx.currentTime;
+          const chimeOsc = audioCtx.createOscillator();
+          const chimeGain = audioCtx.createGain();
+          chimeOsc.type = 'sine';
+          chimeOsc.frequency.setValueAtTime(freq, now);
+          chimeOsc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.18);
+
+          chimeGain.gain.setValueAtTime(0.06, now);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+
+          chimeOsc.connect(chimeGain);
+          chimeGain.connect(audioCtx.destination);
+          chimeOsc.start(now);
+          chimeOsc.stop(now + 0.36);
+        } catch (e) {
+          // Safe fallback
+        }
+      }
+
+      audioToggleBtn.addEventListener('click', () => {
+        initWebAudio();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        isAudioPlaying = !isAudioPlaying;
+
+        if (isAudioPlaying) {
+          gainNode.gain.setTargetAtTime(0.07, audioCtx.currentTime, 0.08);
+          audioBtnText.textContent = 'RF AUDIO: ON';
+          audioIndicator.classList.remove('bg-paper/30');
+          audioIndicator.classList.add('bg-cyan', 'animate-ping');
+          audioToggleBtn.setAttribute('aria-pressed', 'true');
+          freqReadout.textContent = `CARRIER: ${currentFreq}.0 Hz // TRANSMITTING`;
+          playChime(440);
+        } else {
+          gainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.08);
+          audioBtnText.textContent = 'RF AUDIO: OFF';
+          audioIndicator.classList.remove('bg-cyan', 'animate-ping');
+          audioIndicator.classList.add('bg-paper/30');
+          audioToggleBtn.setAttribute('aria-pressed', 'false');
+          freqReadout.textContent = `CARRIER: ${currentFreq}.0 Hz // STANDBY`;
+        }
+      });
+
+      freqDial.addEventListener('input', (e) => {
+        currentFreq = Number(e.target.value);
+        if (oscPrimary && oscSub && audioCtx) {
+          oscPrimary.frequency.setTargetAtTime(currentFreq, audioCtx.currentTime, 0.05);
+          oscSub.frequency.setTargetAtTime(currentFreq * 0.502, audioCtx.currentTime, 0.05);
+        }
+        freqReadout.textContent = `CARRIER: ${currentFreq}.0 Hz // ${isAudioPlaying ? 'TRANSMITTING' : 'STANDBY'}`;
+      });
+
+      // ==========================================
+      // 5. HERO OSCILLOSCOPE CANVAS ANIMATION
+      // ==========================================
+      const canvas = document.getElementById('oscilloscopeCanvas');
+      const ctx = canvas.getContext('2d');
+      let wavePhase = 0;
+      let glitchBurst = 0;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function renderOscilloscope() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle grid lines
+        ctx.strokeStyle = 'rgba(244, 241, 234, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 28) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        const freqFactor = currentFreq / 180;
+
+        // Wave 1: Magenta Queer Frequency
+        ctx.beginPath();
+        ctx.strokeStyle = '#ff2a85';
+        ctx.lineWidth = 2.2;
+        for (let x = 0; x < w; x++) {
+          const glitchOffset = glitchBurst > 0 ? (Math.random() - 0.5) * 18 : 0;
+          const y =
+            h / 2 +
+            Math.sin(x * 0.03 * freqFactor + wavePhase) * 28 +
+            Math.cos(x * 0.012 - wavePhase * 0.7) * 14 +
+            glitchOffset;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Wave 2: Cyan Digital Carrier
+        ctx.beginPath();
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1.6;
+        for (let x = 0; x < w; x++) {
+          const y =
+            h / 2 +
+            Math.sin(x * 0.045 * freqFactor - wavePhase * 1.3) * 20 +
+            Math.sin(x * 0.09 + wavePhase) * 6;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        if (glitchBurst > 0) glitchBurst--;
+        wavePhase += 0.045;
+        requestAnimationFrame(renderOscilloscope);
+      }
+
+      document.getElementById('heroGlitchTrigger').addEventListener('click', () => {
+        glitchBurst = 22;
+        const heroTitle = document.getElementById('heroTitle');
+        heroTitle.classList.add('glitch-active');
+        playChime(660);
+        setTimeout(() => heroTitle.classList.remove('glitch-active'), 450);
+      });
+
+      // ==========================================
+      // 6. MODULE I: CONSTELLATION MAP & ARTIFACT VIEWER
+      // ==========================================
+      let selectedNodeId = 'zines';
+      let currentEraFilter = 'all';
+
+      const edgesGroup = document.getElementById('constellationEdges');
+      const nodesGroup = document.getElementById('constellationNodes');
+      const artifactViewer = document.getElementById('artifactViewer');
+
+      function renderConstellation() {
+        edgesGroup.innerHTML = '';
+        nodesGroup.innerHTML = '';
+
+        const nodeMap = {};
+        networkNodes.forEach((n) => (nodeMap[n.id] = n));
+
+        // Render Edges
+        networkEdges.forEach(([srcId, dstId, isBridge]) => {
+          const src = nodeMap[srcId];
+          const dst = nodeMap[dstId];
+          if (!src || !dst) return;
+
+          const dimmed =
+            currentEraFilter !== 'all' &&
+            (src.era !== currentEraFilter || dst.era !== currentEraFilter);
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', src.x);
+          line.setAttribute('y1', src.y);
+          line.setAttribute('x2', dst.x);
+          line.setAttribute('y2', dst.y);
+          line.setAttribute(
+            'stroke',
+            isBridge ? '#ff2a85' : src.era === 'analog' ? '#ffb800' : '#00f0ff'
+          );
+          line.setAttribute('stroke-width', isBridge ? '1.8' : '1.4');
+          line.setAttribute('stroke-opacity', dimmed ? '0.12' : isBridge ? '0.65' : '0.42');
+          if (isBridge) {
+            line.setAttribute('stroke-dasharray', '5 5');
+          }
+          edgesGroup.appendChild(line);
+        });
+
+        // Render Nodes
+        networkNodes.forEach((node) => {
+          const isSelected = node.id === selectedNodeId;
+          const isFilteredOut = currentEraFilter !== 'all' && node.era !== currentEraFilter;
+          const accentColor = node.era === 'analog' ? '#ffb800' : '#00f0ff';
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+          g.style.cursor = 'pointer';
+          g.style.opacity = isFilteredOut ? '0.25' : '1';
+          g.style.transition = 'opacity 0.25s ease';
+
+          // Pulse halo if selected
+          if (isSelected) {
+            const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            halo.setAttribute('r', '22');
+            halo.setAttribute('fill', 'none');
+            halo.setAttribute('stroke', '#ff2a85');
+            halo.setAttribute('stroke-width', '2');
+            halo.setAttribute('stroke-dasharray', '4 3');
+            g.appendChild(halo);
+          }
+
+          // Outer ring
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('r', isSelected ? '13' : '10');
+          ring.setAttribute('fill', '#0c0a14');
+          ring.setAttribute('stroke', isSelected ? '#ff2a85' : accentColor);
+          ring.setAttribute('stroke-width', isSelected ? '3' : '2');
+          g.appendChild(ring);
+
+          // Inner core
+          const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          core.setAttribute('r', isSelected ? '5' : '4');
+          core.setAttribute('fill', isSelected ? '#ff2a85' : accentColor);
+          g.appendChild(core);
+
+          // Label Pill
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('y', '26');
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', isSelected ? '#f4f1ea' : 'rgba(244,241,234,0.82)');
+          text.setAttribute('font-family', 'JetBrains Mono, monospace');
+          text.setAttribute('font-size', isSelected ? '11.5' : '10.5');
+          text.setAttribute('font-weight', isSelected ? '700' : '400');
+          text.textContent = node.label;
+          g.appendChild(text);
+
+          g.addEventListener('click', () => {
+            selectedNodeId = node.id;
+            playChime(node.era === 'analog' ? 392 : 587.33);
+            renderConstellation();
+            renderArtifactDetail(node);
+          });
+
+          nodesGroup.appendChild(g);
+        });
+      }
+
+      function renderArtifactDetail(node) {
+        const isAnalog = node.era === 'analog';
+        const badgeColor = isAnalog
+          ? 'bg-amber/15 text-amber border-amber/50'
+          : 'bg-cyan/15 text-cyan border-cyan/50';
+
+        artifactViewer.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider border ${badgeColor}">
+                ${isAnalog ? 'PRE-INTERNET ERA' : 'DIGITAL ERA'} // ${node.year}
+              </span>
+              <span class="text-[11px] font-mono text-magenta uppercase">${node.tag}</span>
+            </div>
+
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-paper mb-1">
+              ${node.label}
+            </h3>
+            <div class="text-xs font-mono text-paper/60 mb-5">
+              MEDIUM: ${node.medium}
+            </div>
+
+            <!-- Simulated Archival Clipping Box -->
+            <blockquote class="p-4 rounded-lg bg-obsidian border-l-4 ${isAnalog ? 'border-amber' : 'border-cyan'} font-editorial italic text-lg sm:text-xl text-paper/95 mb-5">
+              ${node.quote}
+            </blockquote>
+
+            <div class="space-y-2">
+              <div class="text-xs font-mono uppercase tracking-wider text-paper/60">Critical Media Analysis</div>
+              <p class="text-sm text-paper/85 leading-relaxed">
+                ${node.analysis}
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-paper/15 flex items-center justify-between text-xs text-paper/60">
+            <span>NODE ID: #${node.id.toUpperCase()}</span>
+            <button
+              type="button"
+              id="nextNodeBtn"
+              class="text-cyan hover:text-amber font-mono uppercase tracking-wider"
+            >
+              Next Node →
+            </button>
+          </div>
+        `;
+
+        document.getElementById('nextNodeBtn').addEventListener('click', () => {
+          const idx = networkNodes.findIndex((n) => n.id === node.id);
+          const nextNode = networkNodes[(idx + 1) % networkNodes.length];
+          selectedNodeId = nextNode.id;
+          playChime(493.88);
+          renderConstellation();
+          renderArtifactDetail(nextNode);
+        });
+      }
+
+      // Era Filter Buttons
+      document.querySelectorAll('.era-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentEraFilter = btn.dataset.era;
+          document.querySelectorAll('.era-btn').forEach((b) => {
+            b.classList.remove('bg-paper', 'text-obsidian', 'font-bold');
+          });
+          btn.classList.add('bg-paper', 'text-obsidian', 'font-bold');
+          renderConstellation();
+        });
+      });
+
+      // ==========================================
+      // 7. MODULE II: SERENDIPITY ENGINE DECK
+      // ==========================================
+      const serendipityDeck = document.getElementById('serendipityDeck');
+      const shuffleDeckBtn = document.getElementById('shuffleDeckBtn');
+      const shuffleCounter = document.getElementById('shuffleCounter');
+      let shuffleCount = 0;
+
+      function renderSerendipityDeck() {
+        shuffleCount++;
+        shuffleCounter.textContent = `TRANSMISSIONS DECODED: ${shuffleCount}`;
+
+        // Pick 3 random distinct cards
+        const shuffled = [...serendipityPool].sort(() => Math.random() - 0.5).slice(0, 3);
+
+        serendipityDeck.innerHTML = shuffled
+          .map((card, i) => {
+            const borderMap = {
+              cyan: 'border-cyan/50 hover:border-cyan',
+              magenta: 'border-magenta/50 hover:border-magenta',
+              amber: 'border-amber/50 hover:border-amber',
+            };
+            const textMap = {
+              cyan: 'text-cyan',
+              magenta: 'text-magenta',
+              amber: 'text-amber',
+            };
+
+            return `
+              <div class="rounded-xl bg-obsidian p-5 border ${borderMap[card.accent]} flex flex-col justify-between transition-all duration-300 glitch-active" style="animation-delay: ${i * 60}ms">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-mono mb-3">
+                    <span class="${textMap[card.accent]} font-bold">${card.type}</span>
+                    <span class="text-paper/45">${card.code}</span>
+                  </div>
+                  <h4 class="font-serif text-xl font-bold text-paper mb-2">${card.title}</h4>
+                  <p class="font-editorial text-lg text-paper/85 leading-snug mb-4">
+                    ${card.body}
+                  </p>
+                </div>
+                <div class="pt-3 border-t border-paper/10 text-xs text-paper/70 bg-surface/60 -mx-5 -mb-5 p-4 rounded-b-xl">
+                  <span class="${textMap[card.accent]} font-bold">✦ </span>${card.prompt}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      shuffleDeckBtn.addEventListener('click', () => {
+        playChime(587.33);
+        glitchBurst = 14;
+        renderSerendipityDeck();
+      });
+
+      // ==========================================
+      // 8. MODULE III: PARTICIPATORY ZINE WALL
+      // ==========================================
+      const zineWallGrid = document.getElementById('zineWallGrid');
+      const wallCount = document.getElementById('wallCount');
+      const signalForm = document.getElementById('signalForm');
+      const signalMessage = document.getElementById('signalMessage');
+      const charCount = document.getElementById('charCount');
+      const formFeedback = document.getElementById('formFeedback');
+
+      let selectedGlyph = '◈';
+      let selectedColor = 'magenta';
+
+      signalMessage.addEventListener('input', () => {
+        charCount.textContent = `${signalMessage.value.length} / 200`;
+      });
+
+      document.querySelectorAll('.glyph-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedGlyph = btn.dataset.glyph;
+          document.querySelectorAll('.glyph-option').forEach((b) => {
+            b.classList.remove('bg-paper', 'text-obsidian', 'font-bold');
+            b.classList.add('bg-obsidian', 'text-paper');
+          });
+          btn.classList.remove('bg-obsidian', 'text-paper');
+          btn.classList.add('bg-paper', 'text-obsidian', 'font-bold');
+        });
+      });
+
+      document.querySelectorAll('.color-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedColor = btn.dataset.color;
+          document.querySelectorAll('.color-option').forEach((b) => {
+            b.classList.remove('ring-2', 'ring-paper', 'ring-offset-2', 'ring-offset-surface');
+            b.classList.add('opacity-75');
+          });
+          btn.classList.remove('opacity-75');
+          btn.classList.add('ring-2', 'ring-paper', 'ring-offset-2', 'ring-offset-surface');
+        });
+      });
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function renderZineWall() {
+        wallCount.textContent = zineWallPosts.length;
+        const colorClasses = {
+          magenta: { text: 'text-magenta', border: 'border-magenta/45' },
+          cyan: { text: 'text-cyan', border: 'border-cyan/45' },
+          amber: { text: 'text-amber', border: 'border-amber/45' },
+        };
+
+        zineWallGrid.innerHTML = zineWallPosts
+          .map((post) => {
+            const c = colorClasses[post.color] || colorClasses.magenta;
+            const isCipher = post.mode === 'cipher';
+
+            return `
+              <div
+                class="zine-card rounded-xl bg-surface p-5 border ${c.border} flex flex-col justify-between ${isCipher ? 'cipher-container cursor-pointer' : ''}"
+                ${isCipher ? 'onclick="this.classList.toggle(\'revealed\')" title="Hover or tap to decrypt coded transmission"' : ''}
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                      <span class="text-lg ${c.text}">${escapeHtml(post.glyph)}</span>
+                      <span class="text-xs font-bold text-paper">${escapeHtml(post.handle)}</span>
+                    </div>
+                    <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-obsidian ${isCipher ? 'text-magenta border border-magenta/40' : 'text-paper/60'}">
+                      ${isCipher ? 'CODED // HOVER' : post.timestamp}
+                    </span>
+                  </div>
+
+                  <p class="font-editorial text-lg text-paper/90 leading-snug ${isCipher ? 'cipher-masked' : ''}">
+                    "${escapeHtml(post.message)}"
+                  </p>
+                </div>
+
+                ${
+                  isCipher
+                    ? `<div class="mt-3 pt-2 border-t border-paper/10 text-[10px] text-magenta/80 uppercase tracking-wider">
+                        [Encrypted Signal — Hover or Tap to Reveal]
+                      </div>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      signalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawHandle = document.getElementById('senderHandle').value.trim() || '@anon_frequency';
+        const rawMsg = signalMessage.value.trim();
+        if (!rawMsg) return;
+
+        const mode = document.querySelector('input[name="visibilityMode"]:checked').value;
+
+        zineWallPosts.unshift({
+          handle: rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`,
+          message: rawMsg,
+          glyph: selectedGlyph,
+          color: selectedColor,
+          mode: mode,
+          timestamp: 'JUST NOW',
+        });
+
+        signalMessage.value = '';
+        charCount.textContent = '0 / 200';
+        formFeedback.textContent = '✓ Signal transmitted to the live zine wall!';
+        formFeedback.classList.remove('hidden');
+        playChime(659.25);
+        renderZineWall();
+
+        setTimeout(() => {
+          formFeedback.classList.add('hidden');
+        }, 3500);
+      });
+
+      // ==========================================
+      // 9. INITIALIZE ON WINDOW LOAD
+      // ==========================================
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        renderOscilloscope();
+        renderConstellation();
+        renderArtifactDetail(networkNodes[0]);
+        renderSerendipityDeck();
+        renderZineWall();
+      });
+    })();
+  </script>
+</body>
+</html>
